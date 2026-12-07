@@ -1,6 +1,18 @@
 # Changelog — IA Ferramenta
 
-## 2026-12-07 — Debug conexões/publicação: guarda de rota por plataforma; allowlist semeada
+## 2026-12-07 — Conexões OAuth multiusuário (Tasks 1–4 de 5): "Entrar com Facebook/Google"
+
+- Owner autorizou (15:28, "Pode começar e fazer todas as tasks") a SPEC nova: cada usuário conecta a própria conta Meta/Google e gerencia os anúncios dela. Tasks 1–4 implementadas; Task 5 (publicação usando a credencial do usuário) fica como próxima fase — dependência de design declarada no estado.
+- **Task 1 — Fundação**: coleção `user_credential` (migration 0016; token AES-256-GCM via `$security.encrypt` com chave derivada do secret novo `USER_CREDENTIAL_MASTER_KEY`; regras de leitura fechadas — acesso só server-side; unique index user+platform) + `ad_connection.owner` e `test_environment_account_ref` (migration 0017).
+- **Task 2 — OAuth Google**: hooks `oauth_google.js` — POST /backend/v1/oauth/google/start (state JWT 10min assinado com a chave-mestra) e /callback (code → refresh token → criptografado em user_credential; lista contas acessíveis se houver developer token). Reaproveita GOOGLE_CLIENT_ID/SECRET existentes.
+- **Task 3 — OAuth Meta**: hooks `oauth_meta.js` — start + callback (code → token curto → long-lived 60 dias via fb_exchange_token → criptografado). Depende de secrets novos META_APP_ID/META_APP_SECRET/META_OAUTH_REDIRECT_URI (app Meta é pré-requisito externo).
+- **Task 4 — UI "Minhas conexões"**: página /conexoes (cards Meta/Google, botões "Entrar com Facebook/Google" via popup + postMessage, status de expiração/escopos, desconectar), página /oauth/callback (posta code/state p/ a abridora e se fecha), item no rail de navegação, hooks `conexoes_usuario.js` (POST /backend/v1/conexoes/status — GET sob /backend/ é sombreado pelo file server, bug já documentado — e /desconectar, que zera token_enc e marca revogada).
+- **Verificação (build v0.0.140, dcc9b42, QA verde)**: health 200; status → {meta:{conectado:false},google:{conectado:false}}; desconectar sem credencial → 400; oauth google/meta start → 400 com instrução do secret ausente (comportamento correto antes da configuração externa); /conexoes e /oauth/callback → 200 no preview; 401 sem auth.
+- Aprendizados: AP-2026-12-07-1500-write-longo-trunca (writes >~9KB no skip_file_write truncam/corrompem silenciosamente — manter arquivos pequenos, dividir por rota, sempre reler e conferir marcadores após write; patches SEARCH precisam do \n literal entre linhas) e confirmação do AP-2026-09-03-0934 (helpers top-level não visíveis em callbacks do JSVM — inline obrigatório; QA pega na integrations).
+- Pendências externas p/ fluxo completo: (a) redirect URI do client Google Cloud registrada + secret GOOGLE_OAUTH_REDIRECT_URI; (b) app Meta criado (META_APP_ID/SECRET/REDIRECT_URI) com usuários da equipe como admins/testers até o App Review; (c) Task 5 (publicação com credencial do usuário) como próxima fase.
+- Fase 2: 7/9 + fundação OAuth (4/5 tasks da SPEC nova). Próxima elegível: F2-T08 e Task 5.
+
+## 2026-12-07 (manhã) — Debug conexões/publicação: guarda de rota por plataforma; allowlist semeada
 
 - Owner pediu "Faça as conexões" (07/12/2026). Conexões já existiam como projeto (secrets Meta/Google no Skip desde set/2026); o erro das 13:24 foi bug de roteamento — campanha google publicada pela rota núcleo caiu no adaptador Meta (401 confuso; tentativa u67dpkn56dpm866 FAILED_FINAL).
 - Causa raiz: POST /backend/v1/publicacoes aceitava qualquer plataforma e sempre acionava o adaptador Meta; reconciliar idem. Corrigido com guarda de rota por plataforma (400 apontando /backend/v1/publicacoes-google).
