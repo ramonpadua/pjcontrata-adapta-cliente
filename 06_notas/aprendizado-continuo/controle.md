@@ -18,3 +18,4 @@
 - 2026-09-17T08:35:00-03:00 · task F2-T05 · capturado: 05_entregas/fase-2/recibo-F2-T05.md · sinal documentado no recibo (par ID mascarado/ID real; RN-226 em todas as superfícies de saída; RECOVERY_PENDING não volta a PARTIAL_FAILURE) — AP nunca commitado
 - 2026-09-18T00:00:00-03:00 · task F2-T06 · capturado: 05_entregas/fase-2/recibo-F2-T06.md · sinal documentado no recibo (rota read-only BLOCKED_ACCESS/PROVA_OK; IDs mascarados; RN-226; nenhuma mutação) — AP nunca commitado
 - 2026-10-21T11:40:00-03:00 · task F2-T07 · capturado: AP-2026-09-25-1445-google-ads-v25-obrigatorios.md · v25: containsEuPoliticalAdvertising obrigatório; mutate combinado atômico; GAQL para consulta; camelCase no REST
+- 2026-12-07T15:45:00-03:00 · debug conexões/publicação · capturado: AP-2026-12-07-1430-write-grande-trunca.md · skip_file_write grande trunca silenciosamente (~17KB); dividir hooks por rota, re-verificar marcadores pós-write e preferir arquivo já carregado p/ rotas novas

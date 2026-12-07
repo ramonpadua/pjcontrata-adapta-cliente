@@ -1,5 +1,18 @@
 # Changelog — IA Ferramenta
 
+## 2026-12-07 — Debug conexões/publicação: guarda de rota por plataforma; allowlist semeada
+
+- Owner pediu "Faça as conexões" (07/12/2026). Conexões já existiam como projeto (secrets Meta/Google no Skip desde set/2026); o erro das 13:24 foi bug de roteamento — campanha google publicada pela rota núcleo caiu no adaptador Meta (401 confuso; tentativa u67dpkn56dpm866 FAILED_FINAL).
+- Causa raiz: POST /backend/v1/publicacoes aceitava qualquer plataforma e sempre acionava o adaptador Meta; reconciliar idem. Corrigido com guarda de rota por plataforma (400 apontando /backend/v1/publicacoes-google).
+- Erro do adaptador Meta agora inclui a mensagem da API (antes só "An unknown error has occurred").
+- Allowlist semeada (migration 0015): meta act_1585807056675719 e google 2391563500, ambiente teste, enabled — a coleção ad_connection estava vazia no banco (nenhuma publicação passaria do gate RN-202). RLS mantém a lista invisível p/ não-admin (by design); funcionamento provado server-side (E2E meta e idempotência google passaram pelo gate).
+- Hooks reorganizados (v0.0.133–136): publicacao_nucleo.js (POST + revogar/reativar conexão), publicacao_reconciliar.js (recuperação Meta), publicacao_consulta.js removido (não era carregado pelo runtime).
+- Verificação: /api/health 200; migrations 0001–0015 applied; guarda google → 400 na rota errada; revogar → 403 p/ marketing (rota registrada, só admin); núcleo Meta E2E modo_fake → CONFIRMED_PAUSED (wszit4suxpb6wxn, 4 objetos PAUSED); prova de acesso Google fresca PROVA_OK.
+- Incidente registrado: 2 tentativas google PARTIAL_FAILURE de set/2026 (pus4e8820e9f3u8, ksvzf8dodbfhl5z) reconciliadas pela rota Meta antes da guarda foram a FAILED_FINAL — dados de teste (T-F2T07-REAL-G3/G4); budgets reais permanecem na conta de teste Google.
+- Bloqueio externo: META_ACCESS_TOKEN (16/09/2026) expirado — publicação Meta real devolve 401; renovar fora do log (RN-222). Google operacional (publicação real provada em 25/09, F2-T07).
+- Aprendizado: AP-2026-12-07-1430-write-grande-trunca.md (skip_file_write grande trunca silenciosamente; hooks divididos por rota).
+- Fase 2: 7/9 (78%). Próxima elegível: F2-T08.
+
 ## 2026-10-21 — F2-T07: aceite humano da publicação real; task fechada
 
 - Owner aceitou a publicação real ("Aceito a publicação real da F2-T07 — pode concluir a task", 21/10/2026).
