@@ -1,4 +1,4 @@
-# Changelog — IA Ferramenta
+# Changelog — Engaja PJ
 
 ## 2026-12-07 — Conexões OAuth multiusuário (Tasks 1–4 de 5): "Entrar com Facebook/Google"
 
