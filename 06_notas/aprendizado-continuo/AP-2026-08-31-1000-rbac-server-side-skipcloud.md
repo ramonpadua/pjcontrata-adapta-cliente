@@ -1,4 +1,4 @@
-# AP-2026-08-31-1000 — RBAC server-side no SkipCloud (padrão IA Ferramenta)
+# AP-2026-08-31-1000 — RBAC server-side no SkipCloud (padrão Engaja PJ)
 
 - Status: candidato
 - Escopo: projeto do cliente
