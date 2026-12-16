@@ -1,5 +1,13 @@
 # Changelog — Engaja PJ
 
+## 2026-12-16 — GM-01: Métricas reais Google Ads no dashboard (build v0.0.144)
+
+- **Pedido do owner (16/12)**: puxar dados reais do Google Ads (impressões, cliques, custo, conversões) para o sistema.
+- **Hook `pocketbase/hooks/google_metricas.js`**: POST /backend/v1/google/metricas (read-only) — renova access token (secrets), consulta GAQL searchStream (campaign + metrics por segments.date, janela 1–90 dias), agrega no servidor: totais + CTR, top 20 campanhas, série diária. Customer alvo: GOOGLE_TEST_CUSTOMER_ID (secret) ou parâmetro; IDs mascarados (RN-226); credencial expirada → BLOCKED_ACCESS sem falso sucesso; sem auth → 401.
+- **Dashboard**: nova seção "Performance Google Ads — Dados reais" com scorecards (impressões, cliques/CTR, custo, conversões), gráfico diário de cliques, tabela por campanha, chips 7/30/90 dias e botão Atualizar; estado BLOCKED_ACCESS mostra link para Minhas conexões.
+- **Provas**: API OK (30/90 dias, 120→90 normalizado, 401 sem auth, RN-226 sem vazamentos); UI renderizada no preview (conta de teste sem tráfego → zeros corretos com mensagem).
+- **Pendente**: teste humano do owner; dados reais aparecem quando a conta tiver tráfego (campanha publicada ativa ou dados históricos).
+
 ## 2026-12-07 — Conexões OAuth multiusuário (Tasks 1–4 de 5): "Entrar com Facebook/Google"
 
 - Owner autorizou (15:28, "Pode começar e fazer todas as tasks") a SPEC nova: cada usuário conecta a própria conta Meta/Google e gerencia os anúncios dela. Tasks 1–4 implementadas; Task 5 (publicação usando a credencial do usuário) fica como próxima fase — dependência de design declarada no estado.
